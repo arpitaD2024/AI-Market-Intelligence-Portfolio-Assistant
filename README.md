@@ -1,381 +1,287 @@
 # Financial Market Analysis System
 
-A comprehensive AI-powered financial market analysis system that combines FinBERT sentiment analysis, historical data analysis, and Google Gemini AI to make intelligent trading recommendations. Features a modern web interface with portfolio management, user authentication, and automated scheduling.
+A web application for analysing stocks and commodities using financial news sentiment, historical market data, technical indicators, and AI-generated recommendations. It also includes portfolio tracking, user accounts, and scheduled analysis.
 
-## 🚀 Features
+## Features
 
-### 🤖 **AI-Powered Analysis**
-- FinBERT-based sentiment analysis from multiple news sources
-- Historical price data analysis with 15+ technical indicators
-- Google Gemini AI for intelligent trading decisions
-- Portfolio-aware recommendations with position sizing
+- Financial news sentiment analysis using FinBERT
+- Historical price analysis with technical indicators
+- Gemini-based analysis and BUY/SELL/HOLD recommendations
+- Portfolio tracking, holdings, transactions, and P&L
+- Risk assessment, stop-loss, target-price, and position-size suggestions
+- Scheduled analysis with email notifications
+- Web dashboard and command-line analysis
 
-### 🌐 **Modern Web Interface**
-- Responsive web application with Bootstrap UI
-- User authentication and profile management
-- Real-time portfolio tracking and management
-- Interactive analysis dashboard
-- Automated scheduling system
+## Architecture
 
-### 📊 **Portfolio Management**
-- Multi-portfolio support with holdings tracking
-- Real-time price updates and P&L calculations
-- Transaction history and performance analytics
-- Asset allocation and diversification insights
-- Portfolio-aware AI recommendations
+### Application overview
 
-### 📧 **Automated Communication**
-- Professional email generation for broker communication
-- Order-focused email content (client placing trades)
-- Portfolio context integration in recommendations
-- Automated scheduling with email notifications
+```mermaid
+flowchart TD
+    U[User] --> WEB[Flask Web App]
+    WEB --> AUTH[Authentication and Portfolio]
+    WEB --> PIPE[Analysis Pipeline]
 
-### 🎯 **Trading Recommendations**
-- BUY/SELL/HOLD decisions with confidence levels
-- Position sizing recommendations (SMALL/MEDIUM/LARGE)
-- Risk assessment and stop-loss suggestions
-- Target price calculations
-- Sell recommendations for portfolio rebalancing
+    PIPE --> NEWS[News Sources]
+    NEWS --> SENT[FinBERT Sentiment]
+    PIPE --> MARKET[Market Data]
+    MARKET --> TECH[Technical Analysis]
 
-## 🏗️ System Architecture
+    SENT --> AI[Gemini Analysis]
+    TECH --> AI
+    AUTH --> AI
 
-### Web Application Stack
-- **Backend**: Flask with SQLAlchemy ORM
-- **Frontend**: Bootstrap 5 with vanilla JavaScript
-- **Database**: SQLite (development) / PostgreSQL (production)
-- **Authentication**: Flask-Login with bcrypt
-- **Security**: CSRF protection with Flask-WTF
+    AI --> RESULT[Recommendations and Risk Details]
+    RESULT --> WEB
 
-### Analysis Pipeline
-1. **NLP Sentiment Analysis** - FinBERT model for financial sentiment from global and Indian news sources
-2. **Historical Data Analysis** - Technical indicators and trend analysis
-3. **AI Decision Making** - Google Gemini AI for trading recommendations
-4. **Portfolio Integration** - Context-aware recommendations
-5. **Communication** - Professional broker emails
+    WEB --> DB[(Database)]
+    SCHED[Scheduler] --> PIPE
+    RESULT --> EMAIL[Email Notifications]
+```
 
-### News Sources
-**Global Sources:**
-- MarketWatch, CNBC, Financial Times
+### Analysis flow
 
-**Indian Sources:**
-- Economic Times, Business Standard, Moneycontrol, Livemint, Financial Express
+```mermaid
+sequenceDiagram
+    participant User
+    participant App as Flask App
+    participant Pipeline as Analysis Pipeline
+    participant News as News Sources
+    participant Market as Market Data
+    participant FinBERT
+    participant Gemini
+    participant Portfolio
 
-**Coverage:** Real-time RSS feeds with intelligent filtering for relevant financial news
+    User->>App: Request asset analysis
+    App->>Pipeline: Start analysis
+    Pipeline->>News: Fetch relevant articles
+    News-->>Pipeline: Articles
+    Pipeline->>FinBERT: Analyse article sentiment
+    FinBERT-->>Pipeline: Sentiment results
+    Pipeline->>Market: Fetch historical prices
+    Market-->>Pipeline: Price data
+    Pipeline->>Pipeline: Calculate indicators
+    Pipeline->>Portfolio: Retrieve holdings and context
+    Portfolio-->>Pipeline: Portfolio data
+    Pipeline->>Gemini: Send analysis inputs
+    Gemini-->>Pipeline: Recommendation and risk details
+    Pipeline-->>App: Analysis result
+    App-->>User: Display result
+```
 
-## 📋 Supported Assets
+## Technology Stack
 
-### Commodities (15)
-**Precious Metals:** Gold, Silver, Platinum, Palladium  
-**Energy:** Crude Oil, Natural Gas  
-**Industrial Metals:** Copper, Aluminum, Zinc  
-**Agricultural:** Wheat, Corn, Soybeans, Coffee, Sugar, Cotton
+| Component | Technology |
+|---|---|
+| Backend | Python, Flask |
+| Frontend | Bootstrap, JavaScript |
+| Database | SQLite (development), PostgreSQL (configured for production) |
+| ORM | SQLAlchemy |
+| Authentication | Flask-Login, bcrypt |
+| CSRF protection | Flask-WTF |
+| Sentiment analysis | FinBERT |
+| AI analysis | Google Gemini |
+| Market data | Yahoo Finance and configured data sources |
 
-### Stocks (59)
-Major stocks including Apple, Microsoft, Google, Amazon, Tesla, and more.
+## News Sources
 
-## 🛠️ Installation
+The application collects financial news through RSS feeds.
 
-### Prerequisites
-- Python 3.8 or higher
-- pip package manager
-- Internet connection for data fetching
+**Global:** MarketWatch, CNBC, Financial Times
 
-### Quick Start
+**India:** Economic Times, Business Standard, Moneycontrol, Livemint, Financial Express
 
-1. **Clone the repository**
+News is filtered for relevance before sentiment analysis.
+
+## Supported Assets
+
+- **Commodities:** Gold, silver, platinum, palladium, crude oil, natural gas, copper, aluminum, zinc, wheat, corn, soybeans, coffee, sugar, and cotton
+- **Stocks:** A list of 59 supported stocks, including Apple, Microsoft, Google, Amazon, and Tesla
+
+## Installation
+
+### Requirements
+
+- Python 3.8+
+- pip
+- Internet connection for market and news data
+
+### Setup
+
+1. Clone the repository and enter the project folder:
+
    ```bash
-   git clone https://github.com/uscool/stock-prediction-system.git
-   cd stock-prediction-system
+   git clone <repository-url>
+   cd <repository-folder>
    ```
 
-2. **Install dependencies**
+2. Install dependencies:
+
    ```bash
    pip install -r requirements.txt
    ```
 
-3. **Configure environment variables**
+3. Create your environment file using the example:
+
    ```bash
    cp .env.example .env
-   # Edit .env with your API keys and email configuration
    ```
 
-4. **Initialize the database**
+4. Configure the required environment variables in `.env`.
+
+5. Initialize the database:
+
    ```bash
    python setup_database.py
    ```
 
-5. **Run the application**
+6. Start the application:
+
    ```bash
    python web_app.py
    ```
 
-6. **Access the web interface**
-   - Open your browser to `http://localhost:5000`
-   - Register a new account or login
-   - Start analyzing markets and managing portfolios
+7. Open `http://localhost:5000` in your browser and register or log in.
 
-### Required Configuration
+## Configuration
 
-Edit the `.env` file with your credentials:
+Example environment variables:
 
 ```env
-# Required - Get from Google AI Studio
-GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_API_KEY=your_gemini_api_key
 
-# Required - Email configuration for broker communication
 SMTP_SERVER=smtp.gmail.com
 SMTP_PORT=587
 EMAIL_ADDRESS=your_email@gmail.com
-EMAIL_PASSWORD=your_app_password
-BROKER_EMAIL=broker@bank.com
+EMAIL_PASSWORD=your_email_app_password
+BROKER_EMAIL=broker@example.com
 
-# Optional - Additional data sources
-ALPHA_VANTAGE_API_KEY=your_alpha_vantage_key_here
-NEWSAPI_KEY=your_newsapi_key_here
+ALPHA_VANTAGE_API_KEY=your_alpha_vantage_key
+NEWSAPI_KEY=your_newsapi_key
 
-# Application Configuration
-SECRET_KEY=your_secret_key_here
+SECRET_KEY=your_secret_key
 DATABASE_URL=sqlite:///instance/financial_analyzer.db
 ```
 
-## 🎮 Usage
+Only configure the services you use. Do not commit your actual `.env` file or API credentials.
 
-### Web Interface
+## Usage
 
-1. **Register/Login** - Create an account to access all features
-2. **Create Portfolio** - Set up your investment portfolios
-3. **Add Holdings** - Track your current positions
-4. **Run Analysis** - Analyze individual assets or entire portfolios
-5. **Schedule Analysis** - Set up automated daily/weekly analysis
-6. **View Recommendations** - Get AI-powered trading suggestions
+### Web application
 
-### Command Line Interface
+1. Register or log in.
+2. Create a portfolio.
+3. Add holdings and transactions.
+4. Analyse individual assets or multiple assets.
+5. Review recommendations and risk information.
+6. Configure scheduled analysis if needed.
 
-**Analyze a single asset:**
+### Command line
+
+Analyse one commodity:
+
 ```bash
 python main.py --commodity gold --timeframe 30 --email
 ```
 
-**Analyze multiple assets:**
+Analyse several commodities:
+
 ```bash
 python main.py --commodities gold silver crude_oil --timeframe 14 --summary-email
 ```
 
-**List available assets:**
+List available commodities:
+
 ```bash
 python main.py --list-commodities
 ```
 
-## 🔄 Trading Integration
+## Recommendations
 
-### Current Implementation: Email-Based Trading
+The analysis can provide:
 
-The system currently executes trades via **professional email communication** to brokers. This approach:
+- BUY, SELL, or HOLD suggestions
+- Confidence levels
+- Suggested position sizes
+- Risk assessment
+- Stop-loss suggestions
+- Target prices
+- Portfolio rebalancing suggestions
 
-- **Avoids Legal Issues**: No direct access to user's demat accounts
-- **Professional Communication**: Generates order-ready emails for brokers
-- **Portfolio Context**: Includes current holdings and rebalancing recommendations
-- **Compliance**: Maintains proper audit trail through email records
+Recommendations are generated from news sentiment, market data, technical indicators, and portfolio information.
 
-### Production Trading API Integration
+## Portfolio Features
 
-In a production environment, the system would integrate with trading APIs such as:
+- Multiple portfolios
+- Holdings and transaction history
+- Price updates and P&L calculations
+- Cost basis tracking
+- Asset allocation and diversification information
+- Performance metrics
 
-#### **ICICI Direct Breeze SDK**
-```python
-# Example integration (not implemented)
-from breeze_connect import BreezeConnect
+## Email-Based Broker Communication
 
-def execute_trade(symbol, action, quantity, price):
-    breeze = BreezeConnect(api_key="your_api_key")
-    breeze.generate_session(api_secret="your_secret", 
-                           session_token="your_token")
-    
-    order = breeze.place_order(
-        stock_code=symbol,
-        exchange_code="NSE",
-        product="cash",
-        action=action,  # "buy" or "sell"
-        order_type="market",
-        quantity=quantity,
-        price=price
-    )
-    return order
-```
+The current implementation prepares trade-related emails for broker communication. It does not directly place trades through a brokerage API.
 
-#### **Other Trading APIs**
-- **Zerodha Kite Connect** - Popular Indian broker API
-- **Interactive Brokers TWS API** - Global trading platform
-- **Alpaca Trading API** - US-based commission-free trading
-- **TD Ameritrade API** - US broker with comprehensive API
+Broker API integrations such as ICICI Direct, Zerodha, or Interactive Brokers would require additional implementation and credentials.
 
-### Production Architecture
-
-```mermaid
-graph TD
-    A[Web Interface] --> B[Analysis Engine]
-    B --> C[AI Decision Engine]
-    C --> D[Risk Management]
-    D --> E{Trading API}
-    E --> F[ICICI Direct]
-    E --> G[Zerodha]
-    E --> H[Interactive Brokers]
-    E --> I[Email Fallback]
-    F --> J[Demat Account]
-    G --> J
-    H --> J
-    I --> K[Broker Email]
-```
-
-### Risk Management Features
-
-- **Position Sizing**: AI-recommended position sizes based on portfolio value
-- **Stop Loss**: Automatic stop-loss calculations
-- **Diversification**: Portfolio rebalancing recommendations
-- **Risk Assessment**: Multi-factor risk scoring
-- **Compliance**: Audit trails and transaction logging
-
-## 📊 Portfolio Management Features
-
-### Portfolio Tracking
-- **Multi-Portfolio Support**: Manage multiple investment portfolios
-- **Real-Time Prices**: Live price updates for all holdings
-- **P&L Calculation**: Real-time profit/loss tracking
-- **Performance Analytics**: Historical performance analysis
-
-### AI-Powered Recommendations
-- **Portfolio-Aware Decisions**: AI considers existing holdings
-- **Rebalancing Suggestions**: Recommendations for portfolio optimization
-- **Sell Recommendations**: Specific guidance on which positions to close
-- **Risk Management**: Position sizing based on portfolio risk
-
-### Transaction Management
-- **Buy/Sell Tracking**: Complete transaction history
-- **Cost Basis**: Average cost calculations
-- **Tax Reporting**: Transaction data for tax purposes
-- **Performance Metrics**: ROI, Sharpe ratio, and other KPIs
-
-## 🔧 API Endpoints
+## API Endpoints
 
 ### Authentication
-- `POST /register` - User registration
-- `POST /login` - User login
-- `POST /logout` - User logout
-- `GET /api/user/profile` - User profile
 
-### Portfolio Management
-- `GET /api/portfolios` - List user portfolios
-- `POST /api/portfolios` - Create new portfolio
-- `PUT /api/portfolios/<id>` - Update portfolio
-- `DELETE /api/portfolios/<id>` - Delete portfolio
-- `GET /api/portfolios/<id>/holdings` - Get portfolio holdings
-- `POST /api/portfolios/<id>/holdings` - Add holding
-- `DELETE /api/portfolios/<id>/holdings/<symbol>` - Remove holding
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/register` | Register an account |
+| POST | `/login` | Log in |
+| POST | `/logout` | Log out |
+| GET | `/api/user/profile` | Retrieve user profile |
 
-### Analysis
-- `POST /api/analyze` - Analyze single asset
-- `POST /api/analyze-multiple` - Analyze multiple assets
-- `GET /api/assets` - List available assets
-- `GET /api/prices/<symbol>` - Get current price
-- `POST /api/prices/batch` - Get multiple prices
+### Portfolios
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/portfolios` | List portfolios |
+| POST | `/api/portfolios` | Create a portfolio |
+| PUT | `/api/portfolios/<id>` | Update a portfolio |
+| DELETE | `/api/portfolios/<id>` | Delete a portfolio |
+| GET | `/api/portfolios/<id>/holdings` | List holdings |
+| POST | `/api/portfolios/<id>/holdings` | Add a holding |
+| DELETE | `/api/portfolios/<id>/holdings/<symbol>` | Remove a holding |
+
+### Analysis and Prices
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/analyze` | Analyse one asset |
+| POST | `/api/analyze-multiple` | Analyse multiple assets |
+| GET | `/api/assets` | List supported assets |
+| GET | `/api/prices/<symbol>` | Retrieve a price |
+| POST | `/api/prices/batch` | Retrieve multiple prices |
 
 ### Scheduling
-- `GET /api/schedules` - List scheduled analyses
-- `POST /api/schedules` - Create new schedule
-- `PUT /api/schedules/<id>` - Update schedule
-- `DELETE /api/schedules/<id>` - Delete schedule
-- `POST /api/schedules/<id>/run` - Run schedule manually
 
-## 🛡️ Security Features
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/schedules` | List schedules |
+| POST | `/api/schedules` | Create a schedule |
+| PUT | `/api/schedules/<id>` | Update a schedule |
+| DELETE | `/api/schedules/<id>` | Delete a schedule |
+| POST | `/api/schedules/<id>/run` | Run a schedule |
 
-- **User Authentication**: Secure login with bcrypt password hashing
-- **CSRF Protection**: Cross-site request forgery protection
-- **Session Management**: Secure session handling
-- **Input Validation**: Comprehensive input sanitization
-- **API Security**: Rate limiting and request validation
+## Security
 
-## 📈 Performance
+- Password hashing with bcrypt
+- CSRF protection
+- Session handling
+- Input validation
+- API request validation and rate limiting
 
-- **Concurrent Analysis**: Multiple assets analyzed in parallel
-- **Intelligent Caching**: Reduces API calls and improves performance
-- **Database Optimization**: Efficient queries with SQLAlchemy
-- **Real-Time Updates**: WebSocket support for live data
-- **Scalable Architecture**: Ready for production deployment
+Review the configuration and security requirements before deploying the application.
 
-## 🚨 Important Disclaimers
+## Limitations
 
-### Financial Disclaimer
-⚠️ **This system is for educational and research purposes only.**
-
-- **Not Financial Advice**: This is not professional financial advice
-- **Risk Warning**: All trading involves substantial risk of loss
-- **Due Diligence**: Always conduct your own research before making investment decisions
-- **No Guarantees**: Past performance does not guarantee future results
-- **Professional Consultation**: Consult with qualified financial advisors
-
-### Legal Compliance
-- **Regulatory Compliance**: Ensure compliance with local financial regulations
-- **API Terms**: Review and comply with trading API terms of service
-- **Data Privacy**: Implement proper data protection measures
-- **Audit Requirements**: Maintain proper transaction records
-
-## 🔮 Future Enhancements
-
-### Planned Features
-- **Mobile App**: React Native mobile application
-- **Advanced Analytics**: Machine learning model improvements
-- **Social Trading**: Copy trading and social features
-- **Options Trading**: Support for options and derivatives
-- **Crypto Integration**: Cryptocurrency market analysis
-- **Backtesting**: Historical strategy testing
-- **Paper Trading**: Risk-free trading simulation
-
-### Technical Improvements
-- **Microservices**: Break down into microservices architecture
-- **Containerization**: Docker and Kubernetes deployment
-- **Monitoring**: Comprehensive logging and monitoring
-- **Testing**: Automated testing suite
-- **CI/CD**: Continuous integration and deployment
-
-## 🤝 Contributing
-
-We welcome contributions! Please:
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
-
-### Development Setup
-```bash
-# Install development dependencies
-pip install -r requirements-dev.txt
-
-# Run tests
-python -m pytest
-
-# Run linting
-flake8 .
-
-# Run type checking
-mypy .
-```
-
-## 📄 License
-
-This project is provided as-is for educational purposes. Use at your own risk.
-
-## 🙏 Acknowledgments
-
-- **Google Gemini AI** for intelligent trading decisions
-- **FinBERT** for financial sentiment analysis
-- **Yahoo Finance** for market data
-- **Bootstrap** for the modern web interface
-- **Flask** for the robust web framework
-
----
-
-**Built with ❤️ for the financial analysis community**
-
-*For support and questions, please open an issue on GitHub.*
+- Analysis depends on the availability and quality of news and market-data sources.
+- AI-generated analysis may be inaccurate or incomplete.
+- Recommendations are not guaranteed to predict market outcomes.
+- The application currently prepares broker emails rather than executing trades.
+- Deployment-specific database, credentials, and security configuration are required.
